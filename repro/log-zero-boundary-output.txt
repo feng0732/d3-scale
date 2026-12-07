@@ -1,0 +1,394 @@
+
+===== S1 environment =====
+  d3-scale version : 4.0.3 (source src/, branch task/490 @ 69056cd)
+  node             : v24.14.1
+  d3-interpolate   : 3.0.2
+  d3-array         : 3.2.5
+
+===== S2 positive domain [1,10] — forward / inverse paths =====
+  scale(1)                             = 0
+  scale(2)                             = 0.30102999566398114
+  scale(3.162277660168379)             = 0.4999999999999999
+  scale(5)                             = 0.6989700043360187
+  scale(10)                            = 1
+  scale(0.5)                           = -0.30102999566398114
+  scale(0)                             = NaN
+  scale(-0)                            = NaN
+  scale(-1)                            = NaN
+  scale(-5)                            = NaN
+  scale(-10)                           = NaN
+  scale(NaN)                           = undefined
+  scale(null)                          = undefined
+  scale(undefined)                     = undefined
+  scale(abc)                           = undefined
+  scale()                              = NaN
+  scale(true)                          = 0
+  scale(false)                         = NaN
+  scale(+Infinity)                     = NaN
+  scale(-Infinity)                     = NaN
+  -- invert --
+  invert(-Infinity)                    = NaN
+  invert(-1)                           = 0.09999999999999998
+  invert(-0.3010299956639812)          = 0.49999999999999994
+  invert(0)                            = 1
+  invert(0.5)                          = 3.16227766016838
+  invert(0.6989700043360189)           = 5.000000000000002
+  invert(1)                            = 10.000000000000002
+  invert(1.3010299956639813)           = 20.000000000000007
+  invert(2)                            = 100.00000000000004
+  invert(+Infinity)                    = NaN
+  invert(NaN)                          = NaN
+  invert(null)                         = 1
+  invert(undefined)                    = NaN
+  invert(#999)                         = NaN
+  -- round trip invert(scale(x)) --
+  rt x=1    scale=0            invert=> 1            Object.is(back,x)=true
+  rt x=5    scale=0.6989700043360187 invert=> 5            Object.is(back,x)=true
+  rt x=10   scale=1            invert=> 10.000000000000002 Object.is(back,x)=false
+  rt x=0    scale=NaN          invert=> NaN          Object.is(back,x)=false
+
+===== S3 positive domain [1,10] with clamp(true) =====
+  scale(0)                             = 0
+  scale(-0)                            = 0
+  scale(-1)                            = 0
+  scale(-5)                            = 0
+  scale(1)                             = 0
+  scale(5)                             = 0.6989700043360187
+  scale(10)                            = 1
+  scale(15)                            = 1
+  scale(NaN)                           = undefined
+  scale(null)                          = undefined
+  -- invert with clamp --
+  invert(-1)                           = 1
+  invert(0)                            = 1
+  invert(0.69897)                      = 4.99999995007974
+  invert(1)                            = 10
+  invert(1.5)                          = 10
+
+===== S4 unknown strategy on positive domain — .unknown("N/A") =====
+  scale(null)                          = N/A
+  scale(undefined)                     = N/A
+  scale(NaN)                           = N/A
+  scale(bad)                           = N/A
+  scale()                              = NaN
+  scale(0)                             = NaN
+  scale(-0)                            = NaN
+  scale(-1)                            = NaN
+  scale(-5)                            = NaN
+  scale(5)                             = 0.6989700043360187
+  default unknown getter on fresh scaleLog(): undefined
+
+===== S5 color range ['#ffffff','#000000'] — invalid coordinates serialize as endpoint/NaN colors =====
+  color scale(1) = "rgb(255, 255, 255)"
+  color scale(5) = "rgb(77, 77, 77)"
+  color scale(10) = "rgb(0, 0, 0)"
+  color scale(0) = "rgb(255, 255, 255)"
+  color scale(-1) = "rgb(0, 0, 0)"
+  clamped color scale(0) = "rgb(255, 255, 255)"
+  clamped color scale(-1) = "rgb(255, 255, 255)"
+  d3-color rgb(NaN,NaN,NaN).toString() = "rgb(0, 0, 0)"
+  d3-color rgb(Infinity,Infinity,Infinity).toString() = "rgb(255, 255, 255)"
+  d3-color rgb(Infinity,-Infinity,-Infinity).toString() = "rgb(255, 0, 0)"
+
+===== S6 negative-only domain [-100,-1] — reflected transform path =====
+  scale(-100)                          = 0
+  scale(-50)                           = 0.1505149978319907
+  scale(-10)                           = 0.5
+  scale(-5)                            = 0.6505149978319906
+  scale(-1)                            = 1
+  scale(-0.1)                          = 1.4999999999999998
+  scale(-0)                            = NaN
+  scale(0)                             = NaN
+  scale(1)                             = NaN
+  scale(50)                            = NaN
+  scale(100)                           = NaN
+  scale(NaN)                           = undefined
+  scale(null)                          = undefined
+  scale(+Infinity)                     = NaN
+  scale(-Infinity)                     = NaN
+  -- invert --
+  invert(-Infinity)                    = NaN
+  invert(-1)                           = -10000.00000000001
+  invert(0)                            = -100.00000000000004
+  invert(0.1505149978319906)           = -50.000000000000014
+  invert(0.5)                          = -10.000000000000002
+  invert(1)                            = -1
+  invert(2)                            = -0.009999999999999995
+  invert(+Infinity)                    = NaN
+  invert(NaN)                          = NaN
+  invert(null)                         = -100.00000000000004
+  -- round trip at zero boundary --
+  rt x=-100  scale=0            invert=> -100.00000000000004 Object.is(back,x)=false
+  rt x=-50   scale=0.1505149978319907 invert=> -49.99999999999999 Object.is(back,x)=false
+  rt x=-1    scale=1            invert=> -1       Object.is(back,x)=true
+  rt x=0     scale=NaN          invert=> NaN      Object.is(back,x)=false
+  ticks()                    = [-100, -90, -80, -70, -60, -50, -40, -30, -20, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1] (n=19)
+  ticks().map(tickFormat(Inf)) = ["−100", "−90", "−80", "−70", "−60", "−50", "−40", "−30", "−20", "−10", "−9", "−8", "−7", "−6", "−5", "−4", "−3", "−2", "−1"] (n=19)
+  ticks().map(tickFormat(10))  = ["−100", "", "", "", "", "−50", "−40", "−30", "−20", "−10", "", "", "", "", "−5", "−4", "−3", "−2", "−1"] (n=19)
+
+===== S7 negative domains — ticks and nice =====
+  [-10,-1] ticks()      = [-10, -9, -8, -7, -6, -5, -4, -3, -2, -1] (n=10)
+  [-1,-10] ticks()      = [-1, -2, -3, -4, -5, -6, -7, -8, -9, -10] (n=10)
+  [-0.1,-0.01] ticks()  = [-0.1, -0.09, -0.08, -0.07, -0.06, -0.05, -0.04, -0.03, -0.02, -0.01] (n=10)
+  nice([-123.1, -1.5]) => domain [-1000, -1] (n=2)
+  nice([-0.7, -0.011]) => domain [-1, -0.01] (n=2)
+  nice([-100, -1]) => domain [-100, -1] (n=2)
+  nice([-123.1, -1.5, -0.5]) => domain [-1000, -1.5, -0.1] (n=3)
+
+===== S8 zero-touch and cross-zero domain matrix =====
+
+  --- domain [1, 10] ---
+  domain() after set  = [1, 10] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:0  10:1  NaN:undefined  null:undefined
+  inverse  y=-1->0.09999999999999998  y=0->1  y=0.5->3.16227766016838  y=1->10.000000000000002
+  ticks()  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] (n=10)
+  labels(10) ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] (n=10)
+  nice() domain       = [1, 10] (n=2)
+  nice forward        -1:NaN  0:NaN  1:0  10:1  NaN:undefined
+  nice ticks()        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] (n=10)
+
+  --- domain [0, 10] ---
+  domain() after set  = [0, 10] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->0  y=0->0  y=0.5->0  y=1->NaN
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [0, 10] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [10, 0] ---
+  domain() after set  = [10, 0] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->+Infinity  y=0->NaN  y=0.5->0  y=1->0
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [10, 0] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [0, 1] ---
+  domain() after set  = [0, 1] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->0  y=0->0  y=0.5->0  y=1->NaN
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [0, 1] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [1, 0] ---
+  domain() after set  = [1, 0] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->+Infinity  y=0->NaN  y=0.5->0  y=1->0
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [1, 0] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [0, -10] ---
+  domain() after set  = [0, -10] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->NaN  y=0->NaN  y=0.5->NaN  y=1->NaN
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [0, NaN] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [-10, 0] ---
+  domain() after set  = [-10, 0] (n=2)
+  forward  -10:0  -1:0  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->-Infinity  y=0->NaN  y=0.5->-0  y=1->-0
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [-10, -0] (n=2)
+  nice forward        -1:0  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [-10, 10] ---
+  domain() after set  = [-10, 10] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->NaN  y=0->NaN  y=0.5->NaN  y=1->NaN
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [-10, NaN] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [10, -10] ---
+  domain() after set  = [10, -10] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->NaN  y=0->NaN  y=0.5->NaN  y=1->NaN
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [10, NaN] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [-1, 1] ---
+  domain() after set  = [-1, 1] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->NaN  y=0->NaN  y=0.5->NaN  y=1->NaN
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [-1, NaN] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [0, 0] ---
+  domain() after set  = [0, 0] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->NaN  y=0->NaN  y=0.5->0  y=1->NaN
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [0, 0] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+  --- domain [-0, -10] ---
+  domain() after set  = [-0, -10] (n=2)
+  forward  -10:NaN  -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined  null:undefined
+  inverse  y=-1->NaN  y=0->NaN  y=0.5->NaN  y=1->NaN
+  ticks()  [] (n=0)
+  labels(10) [] (n=0)
+  nice() domain       = [0, NaN] (n=2)
+  nice forward        -1:NaN  0:NaN  1:NaN  10:NaN  NaN:undefined
+  nice ticks()        [] (n=0)
+
+===== S9 axis snapshot — exactly the arrays a d3-axis-style renderer consumes =====
+  axis([1, 10], 10) = {"domain":["1","10"],"tickCount":10,"ticks":["1","2","3","4","5","6","7","8","9","10"],"labels":["1","2","3","4","5","6","7","8","9","10"]}
+  axis([0.1, 100], 10) = {"domain":["0.1","100"],"tickCount":28,"ticks":["0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","0.9","1","2","3","4","5","6","7","8","9","10","20","30","40","50","60","70","80","90","100"],"labels":["100m","200m","300m","","","","","","","1","2","3","","","","","","","10","20","30","","","","","","","100"]}
+  axis([-100, -1], 10) = {"domain":["-100","-1"],"tickCount":19,"ticks":["-100","-90","-80","-70","-60","-50","-40","-30","-20","-10","-9","-8","-7","-6","-5","-4","-3","-2","-1"],"labels":["−100","","","","","−50","−40","−30","−20","−10","","","","","−5","−4","−3","−2","−1"]}
+  axis([-10, -1], 10) = {"domain":["-10","-1"],"tickCount":10,"ticks":["-10","-9","-8","-7","-6","-5","-4","-3","-2","-1"],"labels":["−10","−9","−8","−7","−6","−5","−4","−3","−2","−1"]}
+  axis([0, 10], 10) = {"domain":["0","10"],"tickCount":0,"ticks":[],"labels":[]}
+  axis([10, 0], 10) = {"domain":["10","0"],"tickCount":0,"ticks":[],"labels":[]}
+  axis([-10, 0], 10) = {"domain":["-10","0"],"tickCount":0,"ticks":[],"labels":[]}
+  axis([-10, 10], 10) = {"domain":["-10","10"],"tickCount":0,"ticks":[],"labels":[]}
+  axis([-1, 1], 10) = {"domain":["-1","1"],"tickCount":0,"ticks":[],"labels":[]}
+  axis([0, 0], 10) = {"domain":["0","0"],"tickCount":0,"ticks":[],"labels":[]}
+
+===== S10 tickFormat on an empty-tick (degenerate) scale =====
+  ticks().length = 0; k = Infinity
+    tickFormat(10)(0   ) = ""
+    tickFormat(10)(-0  ) = ""
+    tickFormat(10)(-1  ) = "−1"
+    tickFormat(10)(1   ) = ""
+    tickFormat(10)(5   ) = ""
+    tickFormat(10)(NaN ) = ""
+    tickFormat(Infinity)(0  ) = "0"
+    tickFormat(Infinity)(-1 ) = "−1"
+    tickFormat(Infinity)(1  ) = "1"
+    tickFormat(Infinity)(-5 ) = "−5"
+
+===== S11 unknown sentinel equal to 0 cannot intercept log-domain failures =====
+  unknown=0 scale(null  ) = 0
+  unknown=0 scale(NaN   ) = 0
+  unknown=0 scale(bad   ) = 0
+  unknown=0 scale(0     ) = NaN
+  unknown=0 scale(-1    ) = NaN
+  unknown=0 scale(-5    ) = NaN
+
+===== S12 raw JavaScript Math reference — the mathematical definition boundary =====
+  Math.log(1)                                        = 0
+  Math.log(10)                                       = 2.302585092994046
+  Math.log(0)                                        = -Infinity
+  Math.log(-0)                                       = -Infinity
+  Math.log(-1)                                       = NaN
+  Math.log10(0)                                      = -Infinity
+  Math.log10(-1)                                     = NaN
+  Math.exp(-Infinity)                                = 0
+  reflected log at -10: -Math.log(-(-10))            = -2.302585092994046
+  reflected log10 at -1: -Math.log10(-(-1))          = -0
+  reflected log10 at 0:  -Math.log10(-(0))           = +Infinity
+  reflected log10 at +1: -Math.log10(-(1))           = NaN
+
+===== S13 layered trace for [1,10]: where -Infinity becomes NaN in the pinned deps =====
+  forward x=0    {transform:-Infinity, normalized:-Infinity, rangeOutput:NaN}
+  forward x=-1   {transform:NaN, normalized:NaN, rangeOutput:NaN}
+  inverse y=-Inf {pixelY:-Infinity, logSpace:NaN, untransform:NaN}
+  inverse y=+Inf {pixelY:+Infinity, logSpace:NaN, untransform:NaN}
+  contrast: classic form a+(b-a)*t at t=-Inf, a=0,b=1 => -Infinity
+  pinned interpolateNumber weighted form at t=-Inf => NaN
+
+===== S14 scaleSymlog — the library's cross-zero construction =====
+  symlog(-10      ) = 0
+  symlog(-1       ) = 0.35546758684105606
+  symlog(0        ) = 0.5
+  symlog(1        ) = 0.6445324131589439
+  symlog(10       ) = 1
+  symlog(-Infinity) = NaN
+  symlog(+Infinity) = NaN
+  symlog(NaN      ) = undefined
+  symlog(null     ) = undefined
+  symlog.invert(0    ) = -10.000000000000002
+  symlog.invert(0.5  ) = 0
+  symlog.invert(1    ) = 10.000000000000002
+  symlog.invert(-0.5 ) = -120.00000000000003
+  symlog ticks(10) = [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10] (n=11)
+
+===== S15 scaleDivergingLog — strictly-positive 3-anchor domain (sibling scale) =====
+  default domain = [0.1, 1, 10] (n=3)
+  divergingLog.range3(0.1  ) = "rgb(215, 48, 39)"
+  divergingLog.range3(1    ) = "rgb(255, 255, 255)"
+  divergingLog.range3(10   ) = "rgb(69, 117, 180)"
+  divergingLog.range3(0    ) = "rgb(0, 0, 0)"
+  divergingLog.range3(-1   ) = THROW TypeError: I[i] is not a function
+  divergingLog.range3(null ) = undefined
+  divergingLog.range3(NaN  ) = undefined
+  divergingLog.defaultInterp(0   ) = -Infinity
+  divergingLog.defaultInterp(-1  ) = NaN
+  divergingLog.defaultInterp(null) = undefined
+  divergingLog clamped(0) = "rgb(215, 48, 39)"
+  divergingLog clamped(-1) = "THROW TypeError: I[i] is not a function"
+
+===== S16 caller patterns — guards that make the boundary explicit =====
+  assertLogDomain([1, 10]) => accepted, ticks=10
+  assertLogDomain([-10, -1]) => accepted, ticks=10
+  assertLogDomain([0, 10]) => REJECTED: THROW Error: scaleLog domain endpoint must be a finite non-zero number; got 0
+  assertLogDomain([-10, 10]) => REJECTED: THROW Error: scaleLog domain cannot cross zero; use scaleSymlog for signed data
+  assertLogDomain([-10, 0]) => REJECTED: THROW Error: scaleLog domain endpoint must be a finite non-zero number; got 0
+  safe mapping of sample series:
+    mapPoint(-10 ) = ZERO_OR_NEGATIVE
+    mapPoint(-1  ) = ZERO_OR_NEGATIVE
+    mapPoint(0   ) = ZERO_OR_NEGATIVE
+    mapPoint(0.5 ) = -0.30102999566398114
+    mapPoint(1   ) = 0
+    mapPoint(5   ) = 0.6989700043360187
+    mapPoint(10  ) = 1
+    mapPoint(20  ) = 1.301029995663981
+    mapPoint(null) = N/A
+    mapPoint(NaN ) = N/A
+    mapPoint(7   ) = 0.8450980400142567
+  symlog mapping of cross-zero series [-10, -1, 0, 1, 10] (n=5) => [0, 0.35546758684105606, 0.5, 0.6445324131589439, 1] (n=5)
+  [CONFIRMED] caller pattern B keeps zero/negative out of the log pipeline
+            mapPoint(0)=ZERO_OR_NEGATIVE, mapPoint(-1)=ZERO_OR_NEGATIVE, mapPoint(null)=N/A, mapPoint(5)=0.6989700043360187
+  [CONFIRMED] caller pattern C symlog maps 0 to the midpoint 0.5
+            sym(-10)=0, sym(0)=0.5, sym(10)=1
+
+===== S17 classification ledger — math limit vs observed implementation behavior =====
+  [CONFIRMED] MATH  log(negative) is NaN at the primitive level
+            Math.log(-1)=NaN; scaleLog([1,10])(-1)=NaN
+  [CONFIRMED] MATH  log(0) is the -Infinity limit at the primitive/transform level
+            Math.log(0)=-Infinity; the scale transform is Math.log (src/log.js:7)
+  [CONFIRMED] MATH-EXTENSION  reflected signed-log maps a strictly-negative domain coherently
+            scaleLog([-10,-1])(-5)=0.3010299956639813 vs log10(2)=0.3010299956639812; endpoints 0,1
+  [CONFIRMED] OBSERVED  under pinned d3-interpolate 3.0.2 the zero input ends as NaN (not finite)
+            scaleLog([1,10])(0)=NaN; layered trace S6 shows transform=-Inf -> normalize=-Inf -> weighted number interpolator=NaN
+  [CONFIRMED] IMPL  zero endpoint [0,10] poisons every finite forward mapping to NaN
+            scaleLog([0,10])(1)=NaN, (5)=NaN, (10)=NaN
+  [CONFIRMED] IMPL  cross-zero [-10,10] maps every probed value (incl. endpoints) to NaN
+            forward: -10=NaN, -1=NaN, 0=NaN, 1=NaN, 10=NaN
+  [CONFIRMED] IMPL  nice() on a cross-zero extent injects a NaN domain endpoint
+            scaleLog().domain([-10,10]).nice().domain() = [-10, NaN] (n=2)
+  [CONFIRMED] LOCKED-BY-TEST  all six zero-touch/cross domains return ticks()=[]
+            ticks lengths for [0, 1] / [1, 0] / [0, -1] / [-1, 0] / [-1, 1] / [0, 0] = 0,0,0,0,0,0; asserted in test/log-test.js:449-457
+  [CONFIRMED] CONTRACT  unknown() only handles nullish / NaN-coercible inputs
+            unknown='NA': null->NA, NaN->NA, -1->NaN, 0->NaN
+  [CONFIRMED] ROBUSTNESS  scaleDivergingLog with a 3-color range THROWS on a negative input
+            scaleDivergingLog().range([3 colors])(-1) => THROW TypeError: I[i] is not a function
+
+===== ledger summary: 12/12 confirmed =====
+All observed behaviors match the diagnosed boundary model.
+Done.

@@ -222,3 +222,126 @@ it("ordinal.copy() changes to the range are isolated", () => {
   assert.deepStrictEqual(s1.range(), ["bar", "foo"]);
   assert.deepStrictEqual(s2.range(), ["foo", "baz"]);
 });
+
+// A legend feeds each observed datum through the scale; the same category can
+// arrive as distinct objects whose primitive value is equal. Category identity
+// must follow primitive coercion (InternMap), never the object reference.
+it("ordinal(x) registers equivalent objects as one resident category", () => {
+  const s = scaleOrdinal().range(["red", "green", "blue"]);
+  const a = {valueOf: function() { return "a"; }};
+  const b = {valueOf: function() { return "a"; }};
+  assert.notStrictEqual(a, b);
+  assert.strictEqual(s(a), "red");
+  assert.strictEqual(s(b), "red");
+  assert.strictEqual(s.domain().length, 1);
+  assert.strictEqual(s.domain()[0], a);
+  assert.strictEqual(s(1), "green");
+  assert.strictEqual(s(new Number(1)), "green");
+  assert.deepStrictEqual(s.domain(), [a, 1]);
+  assert.strictEqual(s(new String("a")), "red");
+  assert.strictEqual(s.domain().length, 2);
+});
+
+it("ordinal(x) treats distinct dates with equal time as one resident category", () => {
+  const s = scaleOrdinal().range(["red", "green"]);
+  const first = new Date(2001, 4, 13);
+  assert.strictEqual(s(first), "red");
+  assert.strictEqual(s(new Date(2001, 4, 13)), "red");
+  assert.strictEqual(s.domain().length, 1);
+  assert.strictEqual(s.domain()[0], first);
+  assert.strictEqual(s(new Date(1970, 2, 1)), "green");
+  assert.strictEqual(s(new Date(2001, 4, 13)), "red");
+  assert.deepStrictEqual(s.domain(), [first, new Date(1970, 2, 1)]);
+});
+
+// New categories are appended in first-seen order. With a palette shorter than
+// the domain, output colors recycle, so matching colors must not be mistaken
+// for a stable domain: the registered domain contents are asserted directly.
+it("ordinal(x) appends new categories in first-seen order despite color recycling", () => {
+  const s = scaleOrdinal().range(["red", "green"]);
+  assert.strictEqual(s("a"), "red");
+  assert.strictEqual(s("b"), "green");
+  assert.strictEqual(s("c"), "red");
+  assert.strictEqual(s("d"), "green");
+  assert.deepStrictEqual(s.domain(), ["a", "b", "c", "d"]);
+  assert.strictEqual(s.domain().length, 4);
+  assert.strictEqual(s("b"), "green");
+  assert.strictEqual(s("d"), "green");
+  assert.deepStrictEqual(s.domain(), ["a", "b", "c", "d"]);
+});
+
+// A second view copies the legend scale to lock the color mapping as it stood
+// at copy time; categories registered later in the legend must not reach the
+// copy, while categories already resident keep the same color in both views.
+it("ordinal.copy() locks the color mapping of resident categories at copy time", () => {
+  const legend = scaleOrdinal().range(["red", "green", "blue"]);
+  legend("a");
+  legend("b");
+  const view = legend.copy();
+  assert.strictEqual(view("a"), "red");
+  assert.strictEqual(view("b"), "green");
+  legend("c");
+  legend("d");
+  assert.strictEqual(legend("c"), "blue");
+  assert.strictEqual(legend("d"), "red");
+  assert.deepStrictEqual(legend.domain(), ["a", "b", "c", "d"]);
+  assert.strictEqual(view("a"), "red");
+  assert.strictEqual(view("b"), "green");
+  assert.deepStrictEqual(view.domain(), ["a", "b"]);
+});
+
+it("ordinal.copy() keeps auto-registration state independent between the two views", () => {
+  const legend = scaleOrdinal().range(["red", "green"]);
+  legend("a");
+  legend("b");
+  const view = legend.copy();
+  legend("c");
+  assert.strictEqual(view("c"), "red");
+  assert.deepStrictEqual(view.domain(), ["a", "b", "c"]);
+  assert.deepStrictEqual(legend.domain(), ["a", "b", "c"]);
+  view("d");
+  assert.deepStrictEqual(view.domain(), ["a", "b", "c", "d"]);
+  assert.deepStrictEqual(legend.domain(), ["a", "b", "c"]);
+  assert.strictEqual(legend("d"), "green");
+  assert.deepStrictEqual(legend.domain(), ["a", "b", "c", "d"]);
+  assert.strictEqual(view("d"), "green");
+});
+
+// Only the implicit sentinel enables auto-registration; an explicitly
+// configured unknown value (including undefined or null) means inputs outside
+// the domain are returned as unknown and are never registered. A loose
+// `i == null` / falsy guard would wrongly auto-register these inputs.
+it("ordinal.unknown(x) treats undefined and null inputs as unknown, not new categories", () => {
+  const s = scaleOrdinal().domain(["a"]).range(["red"]).unknown(undefined);
+  assert.strictEqual(s(undefined), undefined);
+  assert.strictEqual(s(null), undefined);
+  assert.deepStrictEqual(s.domain(), ["a"]);
+  s.unknown(null);
+  assert.strictEqual(s(undefined), null);
+  assert.strictEqual(s(null), null);
+  assert.deepStrictEqual(s.domain(), ["a"]);
+});
+
+it("ordinal.unknown(x) returns unknown for unregistered equivalent objects without extending the domain", () => {
+  const known = {valueOf: function() { return "a"; }};
+  const s = scaleOrdinal().domain([known]).range(["red"]).unknown("gray");
+  assert.strictEqual(s({valueOf: function() { return "a"; }}), "red");
+  assert.strictEqual(s({valueOf: function() { return "b"; }}), "gray");
+  assert.strictEqual(s(new Date(0)), "gray");
+  assert.strictEqual(s.domain().length, 1);
+  assert.strictEqual(s.domain()[0], known);
+});
+
+it("ordinal.copy() carries over the explicit unknown value and stays non-extending", () => {
+  const s1 = scaleOrdinal().domain(["a"]).range(["red"]).unknown("gray");
+  const s2 = s1.copy();
+  assert.strictEqual(s2.unknown(), "gray");
+  assert.strictEqual(s2("b"), "gray");
+  assert.deepStrictEqual(s2.domain(), ["a"]);
+  assert.deepStrictEqual(s1.domain(), ["a"]);
+  s1.unknown(undefined);
+  const s3 = s1.copy();
+  assert.strictEqual(s3.unknown(), undefined);
+  assert.strictEqual(s3(null), undefined);
+  assert.deepStrictEqual(s3.domain(), ["a"]);
+});

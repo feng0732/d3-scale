@@ -9,5 +9,6 @@ export default defineConfig([
   {languageOptions: {ecmaVersion: 2019, sourceType: "module"}},
   {rules: {"no-cond-assign": 0}},
   {files: ["test/**/*.js"], rules: {"no-sparse-arrays": 0}},
+  {files: ["test/timeline-ruler-*.js"], languageOptions: {ecmaVersion: 2022, globals: globals.node}},
   {files: ["rollup.config.js"], languageOptions: {ecmaVersion: 2026}}
 ]);
